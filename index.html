@@ -1,0 +1,269 @@
+!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>College Admission Management</title>
+  <style>
+    :root{
+      --accent:#ff5722; /* vibrant orange */ /* blue */
+      --muted:#7c4dff; /* purple */
+      --bg:#fff3e0; /* light warm background */
+      --card:#fff8f0; /* warm card */
+      --radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a;line-height:1.4}
+    header{background:linear-gradient(90deg,#ff5722,#ff9800);color:white;padding:28px 20px;border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+    .container{max-width:1100px;margin:18px auto;padding:18px}
+    h1{margin:0;font-size:1.6rem}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.container{padding:12px}}
+    .card{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+
+    /* Form */
+    form .row{display:flex;gap:10px}
+    form label{display:block;font-size:0.85rem;margin-bottom:6px;color:var(--muted)}
+    input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #e6e9ef;font-size:0.95rem}
+    input[type=submit]{background:var(--accent);color:white;border:0;padding:12px 16px;cursor:pointer;border-radius:10px;font-weight:600}
+    input[type=submit]:hover{opacity:0.95}
+
+    /* table */
+    table{width:100%;border-collapse:collapse;font-size:0.9rem}
+    th,td{padding:10px;border-bottom:1px solid #eef2ff;text-align:left}
+    th{background:#fbfdff;font-weight:700}
+    .small{font-size:0.85rem;color:var(--muted)}
+
+    /* controls */
+    .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    .btn{display:inline-block;padding:8px 10px;border-radius:8px;border:1px solid #e6e9ef;background:white;cursor:pointer}
+    .btn.primary{background:var(--accent);color:white;border:0}
+
+    footer{max-width:1100px;margin:18px auto;padding:10px;color:var(--muted);font-size:0.85rem;text-align:center}
+
+    /* tiny helper */
+    .muted{color:var(--muted);font-size:0.9rem}
+    .pill{background:#eef2ff;padding:6px 10px;border-radius:999px;font-weight:600;color:var(--accent)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h1>College Admission Management</h1>
+        <div class="muted">Collect applications • Review • Export • Manage</div>
+      </div>
+      <div class="pill">Demo • Local only</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: Applicants table + admin controls -->
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <strong>Applicants</strong>
+            <div class="small">All submitted applications are shown here</div>
+          </div>
+          <div>
+            <button class="btn" id="adminBtn">Admin</button>
+            <button class="btn" id="exportBtn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <input id="searchInput" placeholder="Search by name, email or course" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef" />
+          <select id="sortSelect" class="btn" style="min-width:140px">
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="name_a">Name A→Z</option>
+            <option value="name_z">Name Z→A</option>
+          </select>
+        </div>
+
+        <div style="overflow:auto;max-height:520px">
+          <table id="appTable" aria-live="polite">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Phone</th>
+                <th>Applied</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- Right: Admission form -->
+      <aside class="card">
+        <strong>Admission Form</strong>
+        <div class="small">Fill and submit — data stored locally (no backend). For production, replace storage with a server API.</div>
+        <form id="admissionForm" style="margin-top:12px">
+          <div style="margin-bottom:10px">
+            <label for="name">Full name</label>
+            <input id="name" required placeholder="e.g. Priya Sharma" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" type="email" required placeholder="you@example.com" />
+            </div>
+            <div>
+              <label for="phone">Phone</label>
+              <input id="phone" required placeholder="10-digit mobile" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label for="course">Course</label>
+            <select id="course" required>
+              <option value="">Choose a course</option>
+              <option>B.Sc Computer Science</option>
+              <option>B.Com</option>
+              <option>B.A</option>
+              <option>M.Sc</option>
+              <option>M.Com</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label for="dob">Date of birth</label>
+            <input id="dob" type="date" required />
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label for="marks">Previous marks / %</label>
+            <input id="marks" type="number" min="0" max="100" placeholder="e.g. 78" required />
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" rows="3" placeholder="Any special remarks"></textarea>
+          </div>
+
+          <input type="submit" value="Submit Application" />
+        </form>
+
+        <div id="msg" style="margin-top:12px" aria-live="polite"></div>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer>
+    Built as a demo. To convert to a production app: connect the form to an API endpoint, add authentication, server-side validation and a database.
+  </footer>
+
+  <script>
+    // Simple localStorage-backed admissions demo
+    const KEY = 'college_admissions_demo_v1'
+
+    function uid(){return 'id_'+Math.random().toString(36).slice(2,9)}
+
+    function read(){
+      try{ return JSON.parse(localStorage.getItem(KEY) || '[]') }
+      catch(e){return []}
+    }
+    function write(list){ localStorage.setItem(KEY, JSON.stringify(list)) }
+
+    // render
+    function renderTable(filter='', sort='newest'){
+      const tbody = document.querySelector('#appTable tbody')
+      const data = read()
+      let items = data.slice()
+      if(filter){ const q = filter.toLowerCase(); items = items.filter(i=> (i.name + ' ' + i.email + ' ' + i.course).toLowerCase().includes(q)) }
+      if(sort==='newest') items.sort((a,b)=> b.when - a.when)
+      if(sort==='oldest') items.sort((a,b)=> a.when - b.when)
+      if(sort==='name_a') items.sort((a,b)=> a.name.localeCompare(b.name))
+      if(sort==='name_z') items.sort((a,b)=> b.name.localeCompare(a.name))
+      tbody.innerHTML = items.map(i=>{
+        const when = new Date(i.when).toLocaleString()
+        return `<tr><td>${escapeHtml(i.name)}</td><td class="small">${escapeHtml(i.email)}</td><td>${escapeHtml(i.course)}</td><td class="small">${escapeHtml(i.phone)}</td><td class="small">${when}</td></tr>`
+      }).join('')
+    }
+
+    // simple html escape
+    function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+
+    // form handling
+    const form = document.getElementById('admissionForm')
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const data = read()
+      const applicant = {
+        id: uid(),
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        course: document.getElementById('course').value,
+        dob: document.getElementById('dob').value,
+        marks: document.getElementById('marks').value,
+        notes: document.getElementById('notes').value.trim(),
+        when: Date.now()
+      }
+      // basic validation
+      if(!/^[6-9]\d{9}$/.test(applicant.phone)){
+        showMsg('Please enter a valid 10-digit Indian mobile starting with 6-9',true);return
+      }
+      data.push(applicant)
+      write(data)
+      form.reset()
+      showMsg('Application submitted — thank you!')
+      renderTable(document.getElementById('searchInput').value, document.getElementById('sortSelect').value)
+    })
+
+    function showMsg(t,err=false){ const m = document.getElementById('msg'); m.textContent = t; m.style.color = err? 'crimson' : 'green'; setTimeout(()=>{m.textContent=''},3500)}
+
+    // search + sort listeners
+    document.getElementById('searchInput').addEventListener('input', e=> renderTable(e.target.value, document.getElementById('sortSelect').value))
+    document.getElementById('sortSelect').addEventListener('change', e=> renderTable(document.getElementById('searchInput').value, e.target.value))
+
+    // export CSV
+    function toCSV(rows){
+      const header = ['id','name','email','phone','course','dob','marks','notes','applied_at']
+      const lines = [header.join(',')]
+      rows.forEach(r=>{
+        const line = header.map(h=> `"${String(r[h] ?? '').replaceAll('"','""')}"`).join(',')
+        lines.push(line)
+      })
+      return lines.join('\n')
+    }
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const data = read()
+      if(!data.length){ showMsg('No applications to export',true); return }
+      const csv = toCSV(data.map(r=> ({...r, applied_at: new Date(r.when).toISOString()})))
+      const blob = new Blob([csv],{type:'text/csv'})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href=url; a.download='admissions.csv'; a.click(); URL.revokeObjectURL(url)
+    })
+
+    // admin button: demo password prompt
+    document.getElementById('adminBtn').addEventListener('click', ()=>{
+      const pass = prompt('Admin password (demo):')
+      if(pass === 'admin123'){
+        const list = read()
+        const win = window.open('','_blank')
+        win.document.write('<h2>Admin — Applicants (demo)</h2>')
+        win.document.write('<p>Count: '+list.length+'</p>')
+        win.document.write('<pre>'+JSON.stringify(list,null,2)+'<\/pre>')
+      } else if(pass !== null){ alert('Wrong password') }
+    })
+
+    // initial render
+    renderTable()
+
+    // expose small API for debugging
+    window._admissions_read = read
+    window._admissions_write = write
+  </script>
+</body>
+</html>
